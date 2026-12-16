@@ -1,49 +1,49 @@
-from collections import UserList
-import pickle
-import numpy as np
 import pandas as pd
-import sklearn.compose._column_transformer as _ct
+import requests
 import streamlit as st
-import tensorflow as tf
 
-# ── Page config ────────────────────────────────────────────────────────────────
+API_URL = "http://127.0.0.1:8000/predict"
+
+# ── Page config ─────────────────────────────────────────────
 st.set_page_config(
     page_title="Car Price Predictor",
     page_icon="🚗",
     layout="centered",
 )
 
+# ── Known categories & manufacturer -> model mapping ────────
+
 
 # ── Load artefacts ──────────────────────────────────────────────────────────────
-@st.cache_resource
-def load_artifacts():
-    # Compatibility shim if preprocessor.pkl was saved on scikit-learn 1.6.x
-    # and loaded on a newer scikit-learn release.
-    if not hasattr(_ct, "_RemainderColsList"):
-        class _RemainderColsList(UserList):
-            pass
+#@st.cache_resource
+# def load_artifacts():
+#     # Compatibility shim if preprocessor.pkl was saved on scikit-learn 1.6.x
+#     # and loaded on a newer scikit-learn release.
+#     if not hasattr(_ct, "_RemainderColsList"):
+#         class _RemainderColsList(UserList):
+#             pass
 
-        _ct._RemainderColsList = _RemainderColsList
+#         _ct._RemainderColsList = _RemainderColsList
 
-    with open("models/preprocessor.pkl", "rb") as f:
-        preprocessor = pickle.load(f)
+#     with open("models/preprocessor.pkl", "rb") as f:
+#         preprocessor = pickle.load(f)
 
-    target_pipe = preprocessor.named_transformers_.get("target")
-    if target_pipe is not None and "imputer" in target_pipe.named_steps:
-        imp = target_pipe.named_steps["imputer"]
-        if not hasattr(imp, "_fill_dtype") and hasattr(imp, "statistics_"):
-            imp._fill_dtype = imp.statistics_.dtype
+#     target_pipe = preprocessor.named_transformers_.get("target")
+#     if target_pipe is not None and "imputer" in target_pipe.named_steps:
+#         imp = target_pipe.named_steps["imputer"]
+#         if not hasattr(imp, "_fill_dtype") and hasattr(imp, "statistics_"):
+#             imp._fill_dtype = imp.statistics_.dtype
 
-    model = tf.keras.models.load_model("models/model.keras")
-    return preprocessor, model
+#     model = tf.keras.models.load_model("models/model.keras")
+#     return preprocessor, model
 
 
-try:
-    preprocessor, model = load_artifacts()
-    artifacts_loaded = True
-except Exception as e:
-    artifacts_loaded = False
-    load_error = str(e)
+# try:
+#     preprocessor, model = load_artifacts()
+#     artifacts_loaded = True
+# except Exception as e:
+#     artifacts_loaded = False
+#     load_error = str(e)
 
 # ── Known categories & manufacturer -> model mapping ───────────────────────────
 MANUFACTURER_MODELS = {
@@ -173,13 +173,13 @@ st.markdown(
     "using the trained Artificial Neural Network."
 )
 
-if not artifacts_loaded:
-    st.error(
-        f"⚠️ Could not load model artefacts. "
-        f"Make sure `preprocessor.pkl` and `model.keras` are in the same "
-        f"directory as this script.\n\n`{load_error}`"
-    )
-    st.stop()
+# if not artifacts_loaded:
+#     st.error(
+#         f"⚠️ Could not load model artefacts. "
+#         f"Make sure `preprocessor.pkl` and `model.keras` are in the same "
+#         f"directory as this script.\n\n`{load_error}`"
+#     )
+#     st.stop()
 
 st.divider()
 
@@ -294,7 +294,7 @@ if submitted:
         else ("unknown" if model_choice == "Other (enter manually)" else model_choice)
     )
 
-    row = pd.DataFrame([{
+    car= {
         "year": float(year),
         "manufacturer": manufacturer,
         "model": selected_model,
@@ -313,12 +313,12 @@ if submitted:
         "delivery_available": delivery_available,
         "odometer_broken": odometer_broken,
         "odometer_rolled_over": odometer_rolled_over,
-    }])
+    }
 
     try:
-        X_transformed = preprocessor.transform(row).astype(np.float32)
-        raw_pred = float(model.predict(X_transformed, verbose=0)[0][0])
-        predicted_price = max(0.0, raw_pred)
+        response = requests.post(API_URL, json=car, timeout=30)
+        response.raise_for_status()      # stops here if the API returned an error
+        predicted_price = response.json()["predicted_price"]          # read "predicted_price" from response.json()
 
         st.divider()
         st.subheader("Result")
@@ -336,7 +336,7 @@ if submitted:
         )
 
         with st.expander("View input features"):
-            st.dataframe(row, use_container_width=True)
+            st.json(car)
 
     except Exception as e:
         st.error(f"Prediction failed: {e}")
