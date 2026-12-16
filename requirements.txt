@@ -7,3 +7,4 @@ streamlit==1.68.0
 optuna==5.1.0
 mlflow==3.18.1
 tensorboard==2.22.0
+dvc==3.67.1
