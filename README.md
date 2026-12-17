@@ -12,6 +12,7 @@ An end-to-end MLOps project that predicts used car prices with an Artificial Neu
 - Prediction API built with FastAPI
 - Web interface built with Streamlit
 - API and interface run together with Docker Compose
+- Prediction logging and input drift checks using PSI (FastAPI setup)
 
 ## Architecture
 Data → Cleaning → Preprocessing → ANN model → FastAPI → Streamlit
