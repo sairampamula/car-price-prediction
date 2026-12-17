@@ -348,3 +348,10 @@ st.caption(
     "Model: 3-layer neural network (64 units/layer, ReLU, HeUniform, Adam lr=0.0065, MAE loss) "
     "trained on the vehicles_clean dataset."
 )
+
+
+with st.expander("📊 Data drift report"):
+    if os.path.exists("logs/drift_report.csv"):
+        st.dataframe(pd.read_csv("logs/drift_report.csv"))
+    else:
+        st.info("No report yet. Run: python src/drift.py")

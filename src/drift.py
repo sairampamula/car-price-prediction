@@ -36,11 +36,16 @@ def main():
     if len(logs) < 100:
         print("Fewer than 100 rows, so treat these scores as unreliable.")
 
+    results = []
     for col in NUM_COLS + CAT_COLS:
         score_fn = numeric_psi if col in NUM_COLS else category_psi
         score = score_fn(X_train[col].dropna(), logs[col].dropna())
         status = "OK" if score < 0.1 else "WATCH" if score < 0.25 else "DRIFT"
         print(f"{col:15s} PSI={score:.3f}  {status}")
+        results.append({"feature": col, "psi": round(score, 3),
+                        "status": status, "rows": len(logs)})
+
+    pd.DataFrame(results).to_csv("logs/drift_report.csv", index=False)
 
 
 if __name__ == "__main__":
