@@ -1,3 +1,4 @@
+from app.prediction_log import log_prediction
 import pickle
 
 import numpy as np
@@ -50,6 +51,7 @@ def predict(car: Car):
     raw_pred = float(model.predict(X_transformed, verbose=0)[0][0])
     # TODO 3: return {"predicted_price": ...} using float() and round(..., 2)
     predicted_price = max(0.0, raw_pred)
+    log_prediction(car.model_dump(), round(predicted_price, 2))
     return {"predicted_price":round(predicted_price,2)}
     
     

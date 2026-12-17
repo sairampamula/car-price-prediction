@@ -5,3 +5,4 @@ data/
 mlruns/
 mlflow.db
 models_backup/
+logs/

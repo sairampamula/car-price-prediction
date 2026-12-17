@@ -1,8 +1,11 @@
 services:
   api:
+    volumes:
+      - ./logs:/project/logs
     build: .
     ports:
       - "8000:8000"
+    
   ui:
     build: .
     command: streamlit run app/app.py --server.address 0.0.0.0
