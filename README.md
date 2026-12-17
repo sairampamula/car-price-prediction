@@ -2,6 +2,8 @@
 
 An end-to-end MLOps project that predicts used car prices with an Artificial Neural Network (ANN).
 
+**Live demo:** https://car-price-prediction-mlops-f9dsxf2r9gkzkhpdwrxxev.streamlit.app/
+
 ## Features
 - Modular scripts for data cleaning, preprocessing, training and evaluation
 - Experiment tracking with MLflow
